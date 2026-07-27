@@ -1,0 +1,32 @@
+{
+  "compilerOptions": {
+    /* Definições de Destino e Ambiente */
+    "target": "ES2022" /* Versão moderna do JavaScript de saída */,
+    "module": "NodeNext" /* Habilita suporte moderno a módulos ES com Node */,
+    "moduleResolution": "NodeNext" /* Estratégia de resolução de módulos apropriada para Node.js */,
+    "lib": ["ES2022"] /* Bibliotecas de tipos incluídas no ecossistema */,
+
+    /* Configurações de Compilação de Arquivos */
+    "outDir": "./dist" /* Pasta onde os arquivos JavaScript compilados serão gerados */,
+    "rootDir": "./src" /* Pasta raiz que contém o código-fonte em TypeScript */,
+    "removeComments": true /* Remove os comentários para deixar o arquivo final mais leve */,
+
+    /* Checagem Estrita de Tipos */
+    "strict": true /* Ativa todas as checagens estritas de tipo do TypeScript */,
+    "noImplicitAny": true /* Garante que nenhum tipo fique implicitamente como 'any' */,
+    "strictNullChecks": true /* Obriga o tratamento explícito de valores null ou undefined */,
+
+    /* Recursos Avançados */
+    "esModuleInterop": true /* Melhora a compatibilidade ao importar módulos CommonJS */,
+    "forceConsistentCasingInFileNames": true /* Garante a diferenciação correta entre maiúsculas/minúsculas */,
+    "skipLibCheck": true /* Ignora a checagem de tipos dos arquivos de declaração (.d.ts) das dependências */,
+    "types": ["node"]
+  },
+  "include": [
+    "src/**/*"
+  ] /* Inclui todos os arquivos da pasta src na compilação */,
+  "exclude": [
+    "node_modules",
+    "dist"
+  ] /* Ignora pastas desnecessárias para o compilador */
+}
