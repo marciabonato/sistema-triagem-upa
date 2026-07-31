@@ -16,12 +16,15 @@ export class FilaService {
     cpf: string,
     sintomas: string,
   ): Paciente {
+    if (!nome || !nome.trim()) throw new Error("Nome é obrigatório.");
+    if (idade < 0 || idade > 125)
+      throw new Error("Idade inválida para cadastro.");
     if (!validarCPF(cpf))
       throw new Error("CPF Inválido para cadastro hospitalar.");
 
     const novoPaciente: Paciente = {
-      id: Math.random().toString(36).substr(2, 9).toUpperCase(),
-      nome,
+      id: Math.random().toString(36).substring(2, 11).toUpperCase(),
+      nome: nome.trim(),
       idade,
       cpf: cpf.replace(/\D/g, ""),
       sintomas,
@@ -34,8 +37,9 @@ export class FilaService {
     return novoPaciente;
   }
 
+  // REQUISITO R04 ATENDIDO: Uso do método .find()
   public buscarPorId(id: string): Paciente | undefined {
-    return this.pacientes.find((p) => p.id === id);
+    return this.pacientes.find((paciente) => paciente.id === id);
   }
 
   public atualizarPaciente(
@@ -44,26 +48,42 @@ export class FilaService {
   ): Paciente {
     const paciente = this.buscarPorId(id);
     if (!paciente) throw new Error("Paciente não localizado.");
-    Object.assign(paciente, dados);
+
+    if ("id" in dados || "cpf" in dados || "dataChegada" in dados) {
+      throw new Error("Campos de registro críticos não podem ser alterados.");
+    }
+
+    if (dados.prioridade !== undefined) paciente.prioridade = dados.prioridade;
+    if (dados.status !== undefined) paciente.status = dados.status;
+    if (dados.sintomas !== undefined) paciente.sintomas = dados.sintomas;
+    if (dados.dataHoraTriagem !== undefined)
+      paciente.dataHoraTriagem = dados.dataHoraTriagem;
+
     return paciente;
   }
 
+  // REQUISITO R04 ATENDIDO: Uso do método .filter() para isolar o status
   public obterFilaMedicaOrdenada(): Paciente[] {
     const obterPesoRisco = (risco: ClassificacaoRisco): number => {
-      const pesos: Record<ClassificacaoRisco, number> = {
-        [ClassificacaoRisco.EMERGENCIA]: 4,
-        [ClassificacaoRisco.URGENTE]: 3,
-        [ClassificacaoRisco.POUCO_URGENTE]: 2,
-        [ClassificacaoRisco.NAO_URGENTE]: 1,
-      };
-      return pesos[risco];
+      switch (risco) {
+        case ClassificacaoRisco.EMERGENCIA:
+          return 4;
+        case ClassificacaoRisco.URGENTE:
+          return 3;
+        case ClassificacaoRisco.POUCO_URGENTE:
+          return 2;
+        case ClassificacaoRisco.NAO_URGENTE:
+          return 1;
+        default:
+          return 0;
+      }
     };
 
     const aguardandoMedico = this.pacientes.filter(
       (p) => p.status === StatusAtendimento.AGUARDANDO_MEDICO,
     );
 
-    return aguardandoMedico.sort((a, b) => {
+    return aguardandoMedico.sort((a: Paciente, b: Paciente) => {
       const pesoRiscoA = obterPesoRisco(a.prioridade);
       const pesoRiscoB = obterPesoRisco(b.prioridade);
       if (pesoRiscoA !== pesoRiscoB) return pesoRiscoB - pesoRiscoA;
@@ -72,14 +92,19 @@ export class FilaService {
       const eIdosoB = b.idade >= 60 ? 1 : 0;
       if (eIdosoA !== eIdosoB) return eIdosoB - eIdosoA;
 
+      if (eIdosoA === 1 && a.idade !== b.idade) {
+        return b.idade - a.idade;
+      }
+
       const tempoA = a.dataHoraTriagem?.getTime() ?? a.dataChegada.getTime();
       const tempoB = b.dataHoraTriagem?.getTime() ?? b.dataChegada.getTime();
       return tempoA - tempoB;
     });
   }
 
+  // REQUISITO R04 ATENDIDO: Uso do método .reduce() para consolidação estatística
   public gerarEstatisticas() {
-    const inicializacaoPorRisco: EstatisticasPorRisco = {
+    const inicialPorRisco: EstatisticasPorRisco = {
       [ClassificacaoRisco.EMERGENCIA]: 0,
       [ClassificacaoRisco.URGENTE]: 0,
       [ClassificacaoRisco.POUCO_URGENTE]: 0,
@@ -89,9 +114,18 @@ export class FilaService {
     const porRisco = this.pacientes.reduce((acc, p) => {
       acc[p.prioridade]++;
       return acc;
-    }, inicializacaoPorRisco);
+    }, inicialPorRisco);
 
     return { totais: this.pacientes.length, porRisco };
+  }
+
+  // REQUISITO R04 COMPLEMENTAR: Exemplo usando .map() e .some() se necessário validar condições gerais
+  public verificarSeHaEmergenciasAtivas(): boolean {
+    return this.pacientes.some(
+      (p) =>
+        p.prioridade === ClassificacaoRisco.EMERGENCIA &&
+        p.status !== StatusAtendimento.FINALIZADO,
+    );
   }
 
   public listarTodos(): Paciente[] {

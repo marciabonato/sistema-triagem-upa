@@ -1,32 +1,36 @@
 {
   "compilerOptions": {
-    /* Definições de Destino e Ambiente */
-    "target": "ES2022" /* Versão moderna do JavaScript de saída */,
-    "module": "NodeNext" /* Habilita suporte moderno a módulos ES com Node */,
-    "moduleResolution": "NodeNext" /* Estratégia de resolução de módulos apropriada para Node.js */,
-    "lib": ["ES2022"] /* Bibliotecas de tipos incluídas no ecossistema */,
+    /* Ambiente de Execução e Alvo */
+    "target": "ES2022" /* Gera código JavaScript moderno compatível com o Node.js 20+ */,
+    "module": "NodeNext" /* Habilita o suporte oficial a ES Modules com extensões .js */,
+    "moduleResolution": "NodeNext" /* Algoritmo de resolução de módulos oficial do Node.js moderno */,
 
-    /* Configurações de Compilação de Arquivos */
-    "outDir": "./dist" /* Pasta onde os arquivos JavaScript compilados serão gerados */,
-    "rootDir": "./src" /* Pasta raiz que contém o código-fonte em TypeScript */,
-    "removeComments": true /* Remove os comentários para deixar o arquivo final mais leve */,
+    /* Configurações de Diretórios */
+    "rootDir": "./src" /* Onde o seu código TypeScript reside */,
+    "outDir": "./dist" /* Para onde o código compilado final será enviado */,
 
-    /* Checagem Estrita de Tipos */
-    "strict": true /* Ativa todas as checagens estritas de tipo do TypeScript */,
-    "noImplicitAny": true /* Garante que nenhum tipo fique implicitamente como 'any' */,
-    "strictNullChecks": true /* Obriga o tratamento explícito de valores null ou undefined */,
+    /* Verificação Estrita de Tipos */
+    "strict": true /* Ativa todas as checagens estritas (essencial para TypeScript profissional) */,
+    "noImplicitAny": true /* Garante que nenhum parâmetro assuma 'any' oculto (resolveu os erros anteriores!) */,
+    "strictNullChecks": true /* Protege o código contra erros de 'undefined' e 'null' */,
 
-    /* Recursos Avançados */
-    "esModuleInterop": true /* Melhora a compatibilidade ao importar módulos CommonJS */,
-    "forceConsistentCasingInFileNames": true /* Garante a diferenciação correta entre maiúsculas/minúsculas */,
-    "skipLibCheck": true /* Ignora a checagem de tipos dos arquivos de declaração (.d.ts) das dependências */,
-    "types": ["node"]
+    /* Qualidade de Código e Análise */
+    "noUnusedLocals": true /* Reporta erros para variáveis declaradas e nunca utilizadas */,
+    "noUnusedParameters": true /* Reporta erros para parâmetros de funções nunca utilizados */,
+    "noImplicitReturns": true /* Garante que todas as ramificações de uma função retornem um valor */,
+    "noFallthroughCasesInSwitch": true /* Impede bugs de esquecimento do comando 'break' em estruturas switch */,
+
+    /* Interoperabilidade e Tipos Globais */
+    "esModuleInterop": true /* Garante compatibilidade ao importar módulos CommonJS antigos */,
+    "skipLibCheck": true /* Pula a checagem de tipos de arquivos .d.ts das bibliotecas do node_modules */,
+    "forceConsistentCasingInFileNames": true /* Garante consistência de letras maiúsculas/minúsculas em imports */,
+    "types": [
+      "node"
+    ] /* Injeta as definições globais do Node.js (exigido para o Test Runner) */
   },
-  "include": [
-    "src/**/*"
-  ] /* Inclui todos os arquivos da pasta src na compilação */,
+  "include": ["src/**/*"] /* Arquivos a serem incluídos na compilação */,
   "exclude": [
     "node_modules",
     "dist"
-  ] /* Ignora pastas desnecessárias para o compilador */
+  ] /* Pastas a serem ignoradas pelo compilador */
 }
